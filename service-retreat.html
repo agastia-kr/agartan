@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>리트리트 | 한국 아가스티아 협회</title>
+  <meta name="description" content="아가스티아의 나뭇잎에 기록된 지혜를 토대로, 인생의 구조와 우주의 법칙을 이해하고 현실의 삶에 적용하는 리트리트.">
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .svc-detail-hero { position: relative; min-height: 420px; display: flex; align-items: flex-end; overflow: hidden; background: var(--navy); }
+    .svc-detail-hero__bg { position: absolute; inset: 0; background: url('https://images.unsplash.com/photo-1599901860904-17e6ed7083a0?w=1400') center/cover no-repeat; opacity: 0.4; }
+    .svc-detail-hero__inner { position: relative; z-index: 1; padding: 60px 0 56px; width: 100%; }
+    .svc-detail-hero__num { font-size: 0.68rem; letter-spacing: 0.35em; text-transform: uppercase; color: var(--gold); margin-bottom: 12px; display: block; }
+    .svc-detail-hero__title { font-family: 'Noto Serif KR', serif; font-size: clamp(2rem, 5vw, 3.2rem); font-weight: 400; color: white; line-height: 1.3; margin-bottom: 12px; }
+    .svc-detail-hero__sub { font-size: 0.95rem; color: rgba(255,255,255,0.7); line-height: 1.8; max-width: 600px; }
+    .breadcrumb { font-size: 0.78rem; color: rgba(255,255,255,0.5); margin-bottom: 20px; }
+    .breadcrumb a { color: rgba(255,255,255,0.5); text-decoration: none; }
+    .breadcrumb a:hover { color: var(--gold); }
+    .breadcrumb span { margin: 0 8px; }
+
+    .svc-content { max-width: 800px; margin: 0 auto; }
+    .svc-lead { font-size: 1.05rem; color: var(--text-dark); line-height: 2; font-family: 'Noto Serif KR', serif; margin-bottom: 48px; padding-bottom: 48px; border-bottom: 1px solid var(--border); }
+    .svc-section { margin-bottom: 56px; }
+    .svc-section__num { font-size: 0.65rem; letter-spacing: 0.25em; color: var(--gold); text-transform: uppercase; margin-bottom: 8px; display: block; }
+    .svc-section__title { font-family: 'Noto Serif KR', serif; font-size: 1.4rem; font-weight: 500; color: var(--text-dark); margin-bottom: 20px; padding-bottom: 16px; border-bottom: 2px solid var(--gold); display: inline-block; }
+    .svc-section__body { font-size: 0.93rem; color: var(--text-mid); line-height: 2.1; }
+    .svc-section__body p { margin-bottom: 16px; }
+    .svc-section__body strong { color: var(--text-dark); }
+
+    .svc-box { background: var(--cream); border-left: 3px solid var(--gold); padding: 24px 28px; border-radius: 0 var(--radius) var(--radius) 0; margin: 28px 0; }
+    .svc-box__title { font-size: 0.78rem; letter-spacing: 0.15em; color: var(--gold); text-transform: uppercase; margin-bottom: 12px; }
+    .svc-box p { font-size: 0.9rem; color: var(--text-mid); line-height: 1.9; margin-bottom: 8px; }
+
+    /* 학습 포인트 */
+    .learn-points { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin: 28px 0; }
+    .learn-point { background: white; border: 1px solid var(--border); border-radius: var(--radius); padding: 24px; position: relative; }
+    .learn-point::before { content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px; background: var(--gold); border-radius: var(--radius) var(--radius) 0 0; }
+    .learn-point__title { font-size: 0.95rem; color: var(--text-dark); font-weight: 600; margin-bottom: 10px; }
+    .learn-point__body { font-size: 0.85rem; color: var(--text-mid); line-height: 1.9; }
+
+    /* 변화 흐름 */
+    .change-flow { display: flex; align-items: center; gap: 12px; margin: 28px 0; flex-wrap: wrap; }
+    .change-flow__item { flex: 1; min-width: 140px; background: var(--cream); border-radius: var(--radius); padding: 16px 20px; text-align: center; }
+    .change-flow__item__text { font-size: 0.88rem; color: var(--text-dark); line-height: 1.6; }
+    .change-flow__arrow { font-size: 1.2rem; color: var(--gold); flex-shrink: 0; }
+
+    .svc-cta { background: var(--navy); border-radius: var(--radius); padding: 48px; text-align: center; margin-top: 64px; }
+    .svc-cta__title { font-family: 'Noto Serif KR', serif; font-size: 1.3rem; color: white; margin-bottom: 12px; }
+    .svc-cta__sub { font-size: 0.88rem; color: rgba(255,255,255,0.65); margin-bottom: 28px; line-height: 1.8; }
+
+    .other-services { display: grid; grid-template-columns: repeat(3,1fr); gap: 20px; margin-top: 48px; }
+    .other-svc-card { border: 1px solid var(--border); border-radius: var(--radius); padding: 20px; text-decoration: none; transition: var(--transition); display: block; }
+    .other-svc-card:hover { box-shadow: var(--shadow-md); transform: translateY(-2px); }
+    .other-svc-card__num { font-size: 0.62rem; letter-spacing: 0.2em; color: var(--gold); margin-bottom: 4px; }
+    .other-svc-card__title { font-size: 0.95rem; color: var(--text-dark); font-weight: 500; }
+
+    @media (max-width: 768px) { .learn-points { grid-template-columns: 1fr; } .svc-cta { padding: 36px 24px; } .other-services { grid-template-columns: repeat(2,1fr); } .change-flow { flex-direction: column; } .change-flow__arrow { transform: rotate(90deg); } }
+    @media (max-width: 480px) { .other-services { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+<div class="svc-detail-hero">
+  <div class="svc-detail-hero__bg"></div>
+  <div class="container svc-detail-hero__inner">
+    <div class="breadcrumb">
+      <a href="index.html">홈</a><span>›</span>
+      <a href="service.html">서비스</a><span>›</span>
+      리트리트
+    </div>
+    <span class="svc-detail-hero__num">05 · RETREAT</span>
+    <h1 class="svc-detail-hero__title">리트리트</h1>
+    <p class="svc-detail-hero__sub">인생의 구조를 이해하고, 현실과 영혼 양쪽을 동시에 성숙시켜 가기 위한 이틀간.</p>
+  </div>
+</div>
+
+<section class="section bg-cream">
+  <div class="container">
+    <div class="svc-content">
+
+      <p class="svc-lead">
+        리트리트는, 관광이나 힐링을 목적으로 한 것이 아닙니다.<br><br>
+        국내 각지에서 개최되는 이 리트리트는, 아가스티아의 나뭇잎에 기록된 지혜를 토대로, 인생의 구조와 우주의 법칙을 이해하고, 현실의 삶에 적용하기 위한 이틀간입니다.
+      </p>
+
+      <!-- 아가스티아의 잎이란 -->
+      <div class="svc-section">
+        <span class="svc-section__num">01 · WHAT IS IT</span>
+        <h2 class="svc-section__title">아가스티아의 나뭇잎이란</h2>
+        <div class="svc-section__body">
+          <p>아가스티아의 나뭇잎이란, 약 5,000년 전 남인도의 성자 아가스티아에 의해 기록되었다고 전해지는 지혜의 체계로, <strong>「당신 전용의 인생 설명서」</strong>라고도 불립니다.</p>
+          <p>그곳에는, 태어난 목적, 인생에서 향향향히게 될 과제, 카르마의 경향, 그리고 미래가 어떤 법칙에 따라 전개되어 갈지가 제시되어 있습니다.</p>
+        </div>
+        <div class="svc-box">
+          <div class="svc-box__title">📖 리트리트에서 배우는 것</div>
+          <p>본 리트리트에서는, 이것들을 신비적인 이야기로서 다루는 것이 아니라, <strong>인생을 읽어내기 위한 실천적인 지침</strong>으로서 배워나갑니다.</p>
+        </div>
+      </div>
+
+      <!-- 카르마의 법칙 -->
+      <div class="svc-section">
+        <span class="svc-section__num">02 · KARMA</span>
+        <h2 class="svc-section__title">중심 테마 — 카르마의 법칙</h2>
+        <div class="svc-section__body">
+          <p>중심이 되는 테마 중 하나가, <strong>카르마의 법칙</strong>입니다.</p>
+          <p>카르마를 「과거의 인연」이나 「피할 수 없는 운명」으로 파악하는 것이 아닌, 자신의 선택과 행동이 어떻게 현실을 창출하고 있는지를 이해하기 위한 구조로서 풀어 나갑니다.</p>
+          <p>카르마의 4요소를 통해, 왜 같은 사건이 반복되는지, 어디서 인생의 흐름이 정체하고, 어디서 가속하는지가 명확해져 나갑니다.</p>
+        </div>
+
+        <div class="learn-points">
+          <div class="learn-point">
+            <div class="learn-point__title">🔄 반복의 이유를 알다</div>
+            <div class="learn-point__body">왜 같은 패턴의 사건이나 인간관계가 반복되는지, 그 구조적 원인을 이해합니다.</div>
+          </div>
+          <div class="learn-point">
+            <div class="learn-point__title">⚡ 흐름의 정체와 가속</div>
+            <div class="learn-point__body">어디서 인생의 흐름이 막히고, 어디서 가속하는지가 명확해집니다.</div>
+          </div>
+          <div class="learn-point">
+            <div class="learn-point__title">🌍 현실에 직접 응용</div>
+            <div class="learn-point__body">일, 인간관계, 건강, 일상의 판단 등 현실 세계에 그대로 응용할 수 있습니다.</div>
+          </div>
+          <div class="learn-point">
+            <div class="learn-point__title">✨ 영혼의 성장</div>
+            <div class="learn-point__body">영혼이 지금 어느 단계에 있고, 무엇을 배우고, 어디를 향하려 하는지가 납득됩니다.</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 변화의 흐름 -->
+      <div class="svc-section">
+        <span class="svc-section__num">03 · TRANSFORMATION</span>
+        <h2 class="svc-section__title">노력과 인내에 의존하는 삶에서, 자신의 힘을 올바르게 사용하는 삶으로</h2>
+
+        <div class="change-flow">
+          <div class="change-flow__item">
+            <div class="change-flow__item__text">노력과 인내에<br>의존하는 삶</div>
+          </div>
+          <div class="change-flow__arrow">→</div>
+          <div class="change-flow__item">
+            <div class="change-flow__item__text">카르마의 법칙을<br>이해·실천</div>
+          </div>
+          <div class="change-flow__arrow">→</div>
+          <div class="change-flow__item">
+            <div class="change-flow__item__text">자신의 힘을<br>올바르게 사용하는 삶</div>
+          </div>
+        </div>
+
+        <div class="svc-section__body">
+          <p>이러한 이해는, 정신 세계 안에서만 완결되는 것이 아닙니다. 일이나 인간관계, 건강, 일상의 판단 등 현실 세계에 그대로 응용할 수 있으며, 쓸데없는 우회를 줄이고, 최단 경로로 본질적으로 인생을 나아가기 위한 시각이 길러집니다.</p>
+          <p>리트리트는, 인생을 극적으로 바꾸기 위한 장이 아닙니다. 인생의 구조를 이해하고, 현실과 영혼 양쪽을 동시에 성숙시켜 가기 위한 장입니다. 이틀이라는 한정된 시간 속에서, 자신의 인생을 조감하고, 앞으로를 보다 가볍게, 그리고 확실한 실감을 가지고 걷기 시작하기 위한 토대가 다듬어져 나갑니다.</p>
+        </div>
+      </div>
+
+      <div class="svc-cta">
+        <h3 class="svc-cta__title">다음 리트리트 일정을 확인하시려면</h3>
+        <p class="svc-cta__sub">국내 각지에서 정기적으로 개최하고 있습니다.<br>세미나 페이지 또는 문의 페이지에서 최신 일정을 확인해 주세요.</p>
+        <div style="display:flex;gap:16px;justify-content:center;flex-wrap:wrap;">
+          <a href="seminar.html" class="btn btn--gold btn--lg">세미나 일정 보기</a>
+          <a href="contact.html" class="btn btn--outline-gold btn--lg">문의하기</a>
+        </div>
+      </div>
+
+      <div style="margin-top:72px;">
+        <div class="section-label" style="margin-bottom:20px;">OTHER SERVICES</div>
+        <div class="other-services">
+          <a href="service-leaf.html" class="other-svc-card">
+            <div class="other-svc-card__num">01 · SEARCHING</div>
+            <div class="other-svc-card__title">나뭇잎 탐색</div>
+          </a>
+          <a href="service-reading.html" class="other-svc-card">
+            <div class="other-svc-card__num">02 · READING</div>
+            <div class="other-svc-card__title">리딩</div>
+          </a>
+          <a href="service-consulting.html" class="other-svc-card">
+            <div class="other-svc-card__num">03 · CONSULTING</div>
+            <div class="other-svc-card__title">컨설팅</div>
+          </a>
+          <a href="service-india.html" class="other-svc-card">
+            <div class="other-svc-card__num">04 · INDIA JOURNEY</div>
+            <div class="other-svc-card__title">인도 여행</div>
+          </a>
+          <a href="service-ayurveda.html" class="other-svc-card">
+            <div class="other-svc-card__num">06 · AYURVEDA</div>
+            <div class="other-svc-card__title">아유르베다</div>
+          </a>
+        </div>
+      </div>
+
+    </div>
+  </div>
+</section>
+
+<!-- ══ 관리자 편집 패널 ══ -->
+<div id="svc-admin-edit-panel" style="display:none;position:fixed;bottom:0;left:0;right:0;z-index:8000;background:#1a1a2e;color:white;box-shadow:0 -4px 24px rgba(0,0,0,0.4);max-height:70vh;overflow-y:auto;">
+  <div style="display:flex;align-items:center;justify-content:space-between;padding:14px 24px;border-bottom:1px solid rgba(255,255,255,0.1);position:sticky;top:0;background:#1a1a2e;z-index:1;">
+    <div style="display:flex;align-items:center;gap:10px;">
+      <span style="color:#d4af37;font-weight:700;font-size:0.85rem;letter-spacing:0.1em;">✏ 관리자 편집 모드 — 리트리트</span>
+      <span style="font-size:0.72rem;color:rgba(255,255,255,0.45);">**굵게** 표현 사용 가능</span>
+    </div>
+    <div style="display:flex;gap:8px;">
+      <button onclick="savePageContent()" style="background:#d4af37;color:#1a1a2e;border:none;border-radius:5px;padding:7px 18px;font-weight:700;cursor:pointer;font-size:0.82rem;">💾 저장</button>
+      <button onclick="document.getElementById('svc-admin-edit-panel').style.display='none'" style="background:none;border:1px solid rgba(255,255,255,0.3);color:white;border-radius:5px;padding:7px 14px;cursor:pointer;font-size:0.82rem;">✕</button>
+    </div>
+  </div>
+  <div style="padding:20px 24px;display:grid;grid-template-columns:1fr 1fr;gap:16px;" id="edit-fields-grid"></div>
+  <div style="padding:0 24px 16px;text-align:center;"><span id="page-save-msg" style="font-size:0.8rem;color:#68d391;display:none;">✔ 저장되었습니다!</span></div>
+</div>
+
+<script src="js/auth.js"></script>
+<script>
+  renderNavbar('service');
+  renderFooter();
+
+  const PAGE_FIELDS = [
+    { key:'svc_retreat_lead',      label:'리드 문단',   type:'textarea', rows:4 },
+    { key:'svc_retreat_sec1_title',label:'섹션1 제목',  type:'input' },
+    { key:'svc_retreat_sec1_body', label:'섹션1 본문',  type:'textarea', rows:5 },
+    { key:'svc_retreat_sec2_title',label:'섹션2 제목',  type:'input' },
+    { key:'svc_retreat_sec2_body', label:'섹션2 본문',  type:'textarea', rows:5 },
+    { key:'svc_retreat_cta_title', label:'CTA 제목',    type:'input' },
+    { key:'svc_retreat_cta_sub',   label:'CTA 설명',    type:'textarea', rows:2 },
+  ];
+  const PAGE_SELECTORS = [
+    '.svc-lead',
+    '.svc-section:nth-of-type(1) .svc-section__title',
+    '.svc-section:nth-of-type(1) .svc-section__body',
+    '.svc-section:nth-of-type(2) .svc-section__title',
+    '.svc-section:nth-of-type(2) .svc-section__body',
+    '.svc-cta__title',
+    '.svc-cta__sub',
+  ];
+  let _pageContents = [];
+  function makeEditField(f) {
+    const s='width:100%;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.2);color:white;border-radius:5px;padding:8px 10px;font-size:0.82rem;box-sizing:border-box;';
+    const el=f.type==='textarea'?`<textarea id="ef-${f.key}" rows="${f.rows||3}" style="${s}resize:vertical;"></textarea>`:`<input type="text" id="ef-${f.key}" style="${s}">`;
+    return `<div><label style="font-size:0.7rem;color:#d4af37;letter-spacing:0.1em;display:block;margin-bottom:5px;">${f.label}</label>${el}</div>`;
+  }
+  function renderFmt(val){if(!val)return'';return val.replace(/\[LEAD\]([\s\S]*?)\[\/LEAD\]/g,'<p style="font-size:1.05rem;font-weight:500;color:var(--navy);line-height:1.9;margin-bottom:18px;">$1</p>').replace(/\[BOX1\]([\s\S]*?)\|\|\|([\s\S]*?)\[\/BOX1\]/g,'<div style="border:2px solid var(--gold);border-radius:8px;padding:14px 18px;margin:14px 0;"><div style="font-size:0.78rem;font-weight:700;color:var(--gold);margin-bottom:6px;">$1</div><div>$2</div></div>').replace(/\[BOX2\]([\s\S]*?)\|\|\|([\s\S]*?)\[\/BOX2\]/g,'<div style="background:#f5f5f5;border-left:4px solid #4a5568;border-radius:0 8px 8px 0;padding:14px 18px;margin:14px 0;"><div style="font-size:0.78rem;font-weight:700;color:#4a5568;margin-bottom:6px;">$1</div><div>$2</div></div>').replace(/\[SEC\]([\s\S]*?)\[\/SEC\]/g,'<h3 style="font-family:\'Noto Serif KR\',serif;font-size:1rem;color:var(--navy);font-weight:600;margin:20px 0 8px;padding-bottom:5px;border-bottom:1px solid #e0d5b0;">$1</h3>').replace(/\[UL\]([\s\S]*?)\[\/UL\]/g,'<span style="text-decoration:underline;text-underline-offset:3px;text-decoration-color:var(--gold);">$1</span>').replace(/\[SIDE\]([\s\S]*?)\[\/SIDE\]/g,'<blockquote style="border-left:4px solid var(--gold);padding:10px 16px;margin:12px 0;color:#555;background:#fffdf5;font-style:italic;line-height:1.8;">$1</blockquote>').replace(/\[HR\]/g,'<hr style="border:none;border-top:1px solid #e0d5b0;margin:16px 0;">').replace(/\*\*(.+?)\*\*/g,'<strong>$1</strong>').replace(/\n/g,'<br>');}
+  async function loadPageContent() {
+    try {
+      const res=await fetch('tables/site_content?limit=500');
+      const data=await res.json();
+      _pageContents=data.data||[];
+      const get=k=>(_pageContents.find(c=>c.key===k)||{}).content||'';
+      PAGE_FIELDS.forEach((f,i)=>{
+        const el=document.querySelector(PAGE_SELECTORS[i]);
+        if(!el)return;
+        const val=get(f.key);
+        if(!val)return;
+        if(f.type==='input')el.textContent=val;
+        else el.innerHTML=renderFmt(val);
+      });
+      if(Auth.getSession&&Auth.getSession()?.username==='admin'){
+        const grid=document.getElementById('edit-fields-grid');
+        if(grid)grid.innerHTML=PAGE_FIELDS.map(makeEditField).join('');
+        PAGE_FIELDS.forEach((f,i)=>{
+          const srcEl=document.querySelector(PAGE_SELECTORS[i]);
+          const el=document.getElementById('ef-'+f.key);
+          if(!el)return;
+          el.value=get(f.key)||(srcEl?srcEl.innerHTML.replace(/<br\s*\/?>/gi,'\n').replace(/<strong>(.*?)<\/strong>/gi,'**$1**').replace(/<[^>]+>/g,'').trim():'');
+        });
+        document.getElementById('svc-admin-edit-panel').style.display='block';
+      }
+    }catch(e){console.error('[retreat]',e);}
+  }
+  async function savePageContent(){
+    try{
+      for(const f of PAGE_FIELDS){
+        const el=document.getElementById('ef-'+f.key);
+        if(!el)continue;
+        const existing=_pageContents.find(c=>c.key===f.key);
+        const url=existing?'tables/site_content/'+existing.id:'tables/site_content';
+        const method=existing?'PATCH':'POST';
+        const body=existing?JSON.stringify({key:f.key,content:el.value}):JSON.stringify({key:f.key,content:el.value,label:f.label,section:'service_detail',sort_order:0});
+        await fetch(url,{method,headers:{'Content-Type':'application/json'},body});
+      }
+      const msg=document.getElementById('page-save-msg');
+      if(msg){msg.style.display='inline';setTimeout(()=>msg.style.display='none',3000);}
+      await loadPageContent();
+    }catch(e){alert('저장 실패: '+e.message);}
+  }
+  loadPageContent();
+</script>
+</body>
+</html>

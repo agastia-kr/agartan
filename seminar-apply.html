@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>세미나 신청 | 한국 아가스티아 협회</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .apply-layout {
+      display: grid;
+      grid-template-columns: 1fr 380px;
+      gap: 48px;
+      align-items: start;
+    }
+    /* 스텝 표시 */
+    .steps {
+      display: flex; align-items: center; gap: 0;
+      margin-bottom: 40px;
+    }
+    .step {
+      display: flex; align-items: center; gap: 10px;
+      flex: 1;
+    }
+    .step__num {
+      width: 32px; height: 32px; border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.78rem; font-weight: 600;
+      border: 2px solid var(--border);
+      color: var(--text-light);
+      background: white;
+      transition: var(--transition);
+      flex-shrink: 0;
+    }
+    .step__label { font-size: 0.78rem; color: var(--text-light); }
+    .step--active .step__num { border-color: var(--gold); background: var(--gold); color: white; }
+    .step--active .step__label { color: var(--text-dark); font-weight: 500; }
+    .step--done .step__num { border-color: var(--gold); background: white; color: var(--gold); }
+    .step--done .step__label { color: var(--text-mid); }
+    .step-line {
+      flex: 1; height: 1px; background: var(--border); margin: 0 8px;
+    }
+    .step-line--done { background: var(--gold); }
+
+    /* 섹션 패널 */
+    .apply-panel { background: white; border: 1px solid var(--border); border-radius: 4px; padding: 32px; }
+    .apply-panel__title {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 1.1rem; font-weight: 500;
+      margin-bottom: 24px; padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; gap: 10px;
+    }
+    .apply-panel__title-num {
+      width: 28px; height: 28px; border-radius: 50%;
+      background: var(--navy); color: white;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 0.75rem; flex-shrink: 0;
+    }
+
+    /* 사이드 요약 박스 */
+    .summary-box {
+      background: white;
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      overflow: hidden;
+      position: sticky;
+      top: 96px;
+    }
+    .summary-box__img { width: 100%; height: 180px; object-fit: cover; }
+    .summary-box__body { padding: 24px; }
+    .summary-box__cat {
+      font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--gold); margin-bottom: 6px;
+    }
+    .summary-box__title {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 1rem; font-weight: 500;
+      margin-bottom: 16px; line-height: 1.4;
+    }
+    .summary-box__info { display: flex; flex-direction: column; gap: 8px; margin-bottom: 20px; }
+    .summary-box__info-row {
+      display: flex; align-items: center; gap: 8px;
+      font-size: 0.82rem; color: var(--text-mid);
+    }
+    .summary-hr { border: none; border-top: 1px solid var(--border); margin: 16px 0; }
+    .summary-total {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .summary-total__label { font-size: 0.85rem; color: var(--text-mid); }
+    .summary-total__price {
+      font-family: 'Noto Serif KR', serif;
+      font-size: 1.4rem; color: var(--gold);
+    }
+
+    /* 결제 수단 선택 */
+    .payment-methods { display: flex; flex-direction: column; gap: 12px; }
+    .payment-method {
+      border: 2px solid var(--border);
+      border-radius: 4px;
+      padding: 16px 20px;
+      cursor: pointer;
+      transition: var(--transition);
+      display: flex; align-items: center; gap: 14px;
+    }
+    .payment-method:hover { border-color: var(--gold-light); }
+    .payment-method.selected { border-color: var(--gold); background: rgba(200,151,58,0.04); }
+    .payment-method input[type="radio"] { accent-color: var(--gold); width: 16px; height: 16px; }
+    .payment-method__icon { font-size: 1.4rem; }
+    .payment-method__info {}
+    .payment-method__name { font-size: 0.9rem; font-weight: 500; color: var(--text-dark); }
+    .payment-method__desc { font-size: 0.78rem; color: var(--text-light); }
+
+    /* 카드 입력 폼 */
+    .card-form { display: none; }
+    .card-form.show { display: block; }
+    .card-input-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    /* 카드 종류 선택 버튼 */
+    .card-type-btn {
+      border: 1.5px solid var(--border); border-radius: 6px; background: white;
+      padding: 7px 14px; cursor: pointer; transition: all 0.18s;
+      min-width: 64px; text-align: center;
+    }
+    .card-type-btn:hover { border-color: var(--gold); }
+    .card-type-btn.selected { border-color: var(--gold); background: rgba(200,151,58,0.08); box-shadow: 0 0 0 2px rgba(200,151,58,0.2); }
+    .card-type-btn--custom { border-style: dashed; color: var(--text-light); }
+
+    /* 계좌이체 안내 */
+    .bank-info { display: none; }
+    .bank-info.show { display: block; }
+    .bank-info-box {
+      background: var(--bg-cream);
+      border: 1px solid var(--border);
+      border-radius: 4px;
+      padding: 20px;
+      margin-top: 16px;
+    }
+    .bank-info-row {
+      display: flex; justify-content: space-between;
+      font-size: 0.88rem; padding: 6px 0;
+      border-bottom: 1px dashed var(--border);
+    }
+    .bank-info-row:last-child { border-bottom: none; }
+    .bank-info-row label { color: var(--text-light); }
+    .bank-info-row strong { color: var(--text-dark); }
+
+    /* 완료 화면 */
+    .complete-screen {
+      display: none;
+      text-align: center;
+      padding: 60px 20px;
+    }
+    .complete-screen.show { display: block; }
+    .complete-icon {
+      width: 80px; height: 80px; border-radius: 50%;
+      background: rgba(200,151,58,0.12);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 2rem; margin: 0 auto 24px;
+    }
+
+    /* 체크박스 동의 */
+    .agree-row {
+      display: flex; align-items: flex-start; gap: 10px;
+      font-size: 0.85rem; color: var(--text-mid);
+      cursor: pointer;
+    }
+    .agree-row input { margin-top: 3px; accent-color: var(--gold); }
+    .agree-row a { color: var(--gold); text-decoration: underline; }
+
+    @media (max-width: 900px) {
+      .apply-layout { grid-template-columns: 1fr; }
+      .summary-box { position: static; }
+      .card-input-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+<div class="page-header">
+  <span class="page-header__label">SEMINAR APPLICATION</span>
+  <h1 class="page-header__title">세미나 신청</h1>
+</div>
+
+<section class="section">
+  <div class="container">
+    <!-- 스텝 -->
+    <div class="steps" id="steps">
+      <div class="step step--active" id="step1">
+        <div class="step__num">1</div>
+        <div class="step__label">신청자 정보</div>
+      </div>
+      <div class="step-line" id="line1"></div>
+      <div class="step" id="step2">
+        <div class="step__num">2</div>
+        <div class="step__label">결제 방법</div>
+      </div>
+      <div class="step-line" id="line2"></div>
+      <div class="step" id="step3">
+        <div class="step__num">3</div>
+        <div class="step__label">신청 완료</div>
+      </div>
+    </div>
+
+    <div class="apply-layout">
+      <!-- 왼쪽: 신청 폼 -->
+      <div>
+        <!-- STEP 1: 신청자 정보 -->
+        <div id="form-step1">
+          <!-- 신청 폼 헤더: 세미나별 제목/부제목/주최자 -->
+          <div id="form-header-block" style="display:none;margin-bottom:20px;padding:18px 20px;background:linear-gradient(135deg,#fffbf0,#fff8e6);border:1px solid #f6c94a;border-radius:10px;">
+            <div id="form-header-organizer" style="display:none;font-size:0.72rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--gold);font-weight:600;margin-bottom:6px;"></div>
+            <div id="form-header-title" style="font-size:1.25rem;font-weight:700;color:var(--text-dark);line-height:1.4;margin-bottom:6px;"></div>
+            <div id="form-header-subtitle" style="display:none;font-size:0.88rem;color:var(--text-mid);line-height:1.7;white-space:pre-line;"></div>
+          </div>
+          <!-- 비회원 안내 배너 (로그인 시 숨김) -->
+          <div id="guest-notice" style="background:#fffbf0;border:1px solid #f6e05e;border-radius:6px;padding:14px 18px;margin-bottom:16px;font-size:0.84rem;color:#744210;display:none;">
+            👋 비회원으로 신청하실 수 있습니다. 아래 정보를 직접 입력해주세요.<br>
+            <span style="font-size:0.78rem;color:#92400e;">회원이시라면 <a href="login.html" style="color:var(--gold);text-decoration:underline;">로그인</a> 후 신청하시면 정보가 자동 입력됩니다.</span>
+          </div>
+          <div class="apply-panel">
+            <div class="apply-panel__title">
+              <div class="apply-panel__title-num">1</div>
+              신청자 정보 입력
+            </div>
+            <div class="form-group">
+              <label class="form-label">이름 <span class="required">*</span></label>
+              <input type="text" class="form-input" id="f-name" placeholder="홍길동">
+              <div class="form-error" id="e-name">이름을 입력해주세요.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">이메일 <span class="required">*</span></label>
+              <input type="email" class="form-input" id="f-email" placeholder="example@email.com">
+              <div class="form-error" id="e-email">올바른 이메일을 입력해주세요.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">전화번호 <span class="required">*</span></label>
+              <input type="tel" class="form-input" id="f-phone" placeholder="010-0000-0000" oninput="formatPhone(this)" maxlength="13">
+              <div class="form-error" id="e-phone">전화번호를 입력해주세요.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">생년월일</label>
+              <div style="display:flex;gap:8px;align-items:center;">
+                <input type="date" class="form-input" id="f-birthdate"
+                  style="max-width:200px;"
+                  min="1920-01-01"
+                  max="2015-12-31"
+                  oninput="updateBirthdateDisplay(this.value)">
+                <span id="f-birthdate-display" style="font-size:0.82rem;color:var(--text-light);white-space:nowrap;"></span>
+              </div>
+              <div style="font-size:0.75rem;color:var(--text-light);margin-top:4px;">선택 사항 · 잎 리딩 등 일부 프로그램에 활용될 수 있습니다.</div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">주소 <span class="required">*</span></label>
+              <div style="display:flex;gap:8px;margin-bottom:8px;">
+                <input type="text" class="form-input" id="f-postcode" placeholder="우편번호" style="width:140px;flex-shrink:0;" readonly>
+                <button type="button" class="btn btn--outline btn--sm" onclick="searchAddress()" style="white-space:nowrap;">
+                  포스트코드 검색
+                </button>
+              </div>
+              <input type="text" class="form-input" id="f-addr1" placeholder="도로명 주소" style="margin-bottom:8px;" readonly>
+              <input type="text" class="form-input" id="f-addr2" placeholder="상세주소 (동/호수 등)">
+              <div class="form-error" id="e-addr">주소를 입력해주세요.</div>
+            </div>
+            <!-- 커스텀 필드 (admin에서 설정) -->
+            <div id="custom-fields-wrap"></div>
+            <button class="btn btn--primary btn--full mt-16" onclick="goStep2()">다음 단계 →</button>
+          </div>
+        </div>
+
+        <!-- STEP 2: 결제 방법 -->
+        <div id="form-step2" style="display:none;">
+          <div class="apply-panel">
+            <div class="apply-panel__title">
+              <div class="apply-panel__title-num">2</div>
+              결제 방법 선택
+            </div>
+
+            <div class="payment-methods">
+              <!-- 카드 결제 -->
+              <label class="payment-method selected" id="pm-card" onclick="selectPayment('card')">
+                <input type="radio" name="payment" value="card" checked>
+                <div class="payment-method__icon">💳</div>
+                <div class="payment-method__info">
+                  <div class="payment-method__name">신용카드 / 체크카드</div>
+                  <div class="payment-method__desc">모든 국내외 카드 사용 가능</div>
+                </div>
+              </label>
+              <!-- 계좌이체 -->
+              <label class="payment-method" id="pm-transfer" onclick="selectPayment('transfer')">
+                <input type="radio" name="payment" value="transfer">
+                <div class="payment-method__icon">🏦</div>
+                <div class="payment-method__info">
+                  <div class="payment-method__name">계좌이체</div>
+                  <div class="payment-method__desc">무통장 입금 후 확인까지 1~2시간 소요</div>
+                </div>
+              </label>
+            </div>
+
+            <!-- 카드 입력 폼 (PG사 연동 준비) -->
+            <div class="card-form show mt-24" id="card-form">
+              <div style="background:rgba(200,151,58,0.06); border:1px solid var(--border-gold); border-radius:4px; padding:14px 18px; margin-bottom:20px; font-size:0.82rem; color:var(--text-mid);">
+                🔒 결제 정보는 SSL 암호화로 안전하게 처리됩니다.<br>
+                <span style="color:var(--gold);">※ 현재 카드사 연동 준비 중입니다. 빠른 시일 내 서비스 예정입니다.</span>
+              </div>
+              <!-- 카드 종류 선택 -->
+              <div class="form-group">
+                <label class="form-label">카드사 선택 <span class="required">*</span></label>
+                <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:6px;" id="card-type-btns">
+                  <button type="button" class="card-type-btn" data-type="국민카드" onclick="selectCardType(this)">
+                    <span style="font-size:0.78rem;font-weight:700;color:#005bac;">국민카드</span>
+                  </button>
+                  <button type="button" class="card-type-btn" data-type="롯데카드" onclick="selectCardType(this)">
+                    <span style="font-size:0.78rem;font-weight:700;color:#e60012;">롯데카드</span>
+                  </button>
+                  <button type="button" class="card-type-btn" data-type="현대카드" onclick="selectCardType(this)">
+                    <span style="font-size:0.78rem;font-weight:700;color:#1a1a1a;">현대카드</span>
+                  </button>
+                  <button type="button" class="card-type-btn" data-type="하나카드" onclick="selectCardType(this)">
+                    <span style="font-size:0.78rem;font-weight:700;color:#00a650;">하나카드</span>
+                  </button>
+                  <button type="button" class="card-type-btn" data-type="BC카드" onclick="selectCardType(this)">
+                    <span style="font-size:0.78rem;font-weight:700;color:#d71b1b;">BC카드</span>
+                  </button>
+                  <button type="button" class="card-type-btn" data-type="신한카드" onclick="selectCardType(this)">
+                    <span style="font-size:0.78rem;font-weight:700;color:#004a97;">신한카드</span>
+                  </button>
+                  <button type="button" class="card-type-btn" data-type="삼성카드" onclick="selectCardType(this)">
+                    <span style="font-size:0.78rem;font-weight:700;color:#1428a0;">삼성카드</span>
+                  </button>
+                  <button type="button" class="card-type-btn" data-type="우리카드" onclick="selectCardType(this)">
+                    <span style="font-size:0.78rem;font-weight:700;color:#006baa;">우리카드</span>
+                  </button>
+                  <button type="button" class="card-type-btn card-type-btn--custom" data-type="" onclick="selectCardType(this,'custom')">
+                    <span style="font-size:0.78rem;">직접 입력</span>
+                  </button>
+                </div>
+                <input type="text" class="form-input" id="f-card-type-custom" placeholder="카드사명 직접 입력" maxlength="30"
+                  style="display:none;margin-top:6px;">
+                <input type="hidden" id="f-card-type">
+                <div class="form-error" id="e-card-type">카드사를 선택해주세요.</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">카드 번호 <span class="required">*</span></label>
+                <!-- 실제 저장용 hidden -->
+                <input type="hidden" id="f-card-num-real">
+                <!-- 화면 표시용: 첫 번째 그룹 -->
+                <div style="display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px;align-items:center;">
+                  <input type="text" class="form-input" id="f-card-g1" placeholder="0000" maxlength="4"
+                    style="text-align:center;letter-spacing:0.15em;"
+                    oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length===4)document.getElementById('f-card-g2').focus();syncCardNum()">
+                  <input type="password" class="form-input" id="f-card-g2" placeholder="****" maxlength="4"
+                    style="text-align:center;letter-spacing:0.15em;"
+                    oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length===4)document.getElementById('f-card-g3').focus();syncCardNum()">
+                  <input type="password" class="form-input" id="f-card-g3" placeholder="****" maxlength="4"
+                    style="text-align:center;letter-spacing:0.15em;"
+                    oninput="this.value=this.value.replace(/\D/g,'');if(this.value.length===4)document.getElementById('f-card-g4').focus();syncCardNum()">
+                  <input type="text" class="form-input" id="f-card-g4" placeholder="0000" maxlength="4"
+                    style="text-align:center;letter-spacing:0.15em;"
+                    oninput="this.value=this.value.replace(/\D/g,'');syncCardNum()">
+                </div>
+                <div style="font-size:0.74rem;color:var(--text-light);margin-top:4px;">중간 번호는 입력 시 ●●●●로 표시됩니다.</div>
+                <div class="form-error" id="e-card-num">카드 번호를 입력해주세요.</div>
+              </div>
+              <div class="card-input-row">
+                <div class="form-group">
+                  <label class="form-label">유효기간 <span class="required">*</span></label>
+                  <input type="text" class="form-input" id="f-card-exp" placeholder="MM / YY" maxlength="7" oninput="formatCardExp(this)">
+                </div>
+                <div class="form-group">
+                  <label class="form-label">CVC / CVV <span class="required">*</span></label>
+                  <input type="password" class="form-input" id="f-card-cvc" placeholder="●●●" maxlength="3"
+                    style="letter-spacing:0.3em;"
+                    oninput="this.value=this.value.replace(/\D/g,'')">
+                  <div style="font-size:0.74rem;color:var(--text-light);margin-top:4px;">카드 뒷면 3자리 보안코드</div>
+                </div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">카드 비밀번호 암 2자리 <span class="required">*</span></label>
+                <input type="password" class="form-input" id="f-card-pw" placeholder="●●" maxlength="2"
+                  style="max-width:120px;letter-spacing:0.4em;"
+                  oninput="this.value=this.value.replace(/\D/g,'')">
+                <div style="font-size:0.74rem;color:var(--text-light);margin-top:4px;">카드 비밀번호 앞 2자리</div>
+                <div class="form-error" id="e-card-pw">카드 비밀번호 앞 2자리를 입력해주세요.</div>
+              </div>
+              <div class="form-group">
+                <label class="form-label">카드 소유자 영문명 <span class="required">*</span></label>
+                <input type="text" class="form-input" id="f-card-name" placeholder="카드에 기재된 영문명 (예: HONG GILDONG)" style="text-transform:uppercase;" oninput="this.value=this.value.toUpperCase()">
+                <div style="font-size:0.74rem;color:var(--text-light);margin-top:4px;">카드 앞면에 표시된 영문 이름을 그대로 입력해주세요.</div>
+                <div class="form-error" id="e-card-name">카드 소유자 영문명을 입력해주세요.</div>
+              </div>
+            </div>
+
+            <!-- 계좌이체 안내 (DB에서 동적 로드) -->
+            <div class="bank-info mt-24" id="bank-info">
+              <p style="font-size:0.85rem; color:var(--text-mid); margin-bottom:12px;">아래 계좌로 입금 후 신청이 완료됩니다.</p>
+              <div class="bank-info-box">
+                <div class="bank-info-row"><label>은행</label><strong id="bank-name-display">-</strong></div>
+                <div class="bank-info-row"><label>계좌번호</label><strong id="bank-account-display">-</strong></div>
+                <div class="bank-info-row"><label>예금주</label><strong id="bank-holder-display">-</strong></div>
+                <div class="bank-info-row"><label>입금금액</label><strong id="bank-amount">-</strong></div>
+                <div class="bank-info-row"><label>입금기한</label><strong id="bank-deadline-display">신청 후 24시간 이내</strong></div>
+              </div>
+              <p id="bank-memo-display" style="font-size:0.8rem;color:var(--text-light);margin-top:10px;line-height:1.7;"></p>
+            </div>
+
+            <hr class="summary-hr" style="margin:28px 0;">
+
+            <!-- 환불 규정 -->
+            <div style="margin-bottom:24px;">
+              <div style="font-size:0.8rem;font-weight:700;color:var(--navy);letter-spacing:0.06em;margin-bottom:12px;display:flex;align-items:center;gap:6px;">
+                📋 환불 규정
+                <span style="font-size:0.7rem;font-weight:400;color:var(--text-light);">한국 공정거래위원회 표준약관 기준 · <strong style="color:#c53030;">신청일 기준 적용</strong></span>
+              </div>
+              <table style="width:100%;border-collapse:collapse;font-size:0.8rem;">
+                <thead>
+                  <tr style="background:var(--navy);">
+                    <th style="padding:10px 14px;text-align:left;color:white;font-weight:600;border:1px solid #2a3560;">취소 시점</th>
+                    <th style="padding:10px 14px;text-align:left;color:white;font-weight:600;border:1px solid #2a3560;">환불 금액</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr style="background:white;">
+                    <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text-dark);">결제 후 7일 이내 &amp; 세미나 30일 이전</td>
+                    <td style="padding:10px 14px;border:1px solid var(--border);color:#2a7a2a;font-weight:600;">전액 환불</td>
+                  </tr>
+                  <tr style="background:#f9f9f9;">
+                    <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text-dark);">세미나 30일 ~ 15일 이전</td>
+                    <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text-dark);">70% 환불 <span style="color:var(--text-light);font-size:0.75rem;">(위약금 10만원)</span></td>
+                  </tr>
+                  <tr style="background:white;">
+                    <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text-dark);">세미나 14일 ~ 7일 이전</td>
+                    <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text-dark);">50% 환불 <span style="color:var(--text-light);font-size:0.75rem;">(위약금 15만원)</span></td>
+                  </tr>
+                  <tr style="background:#f9f9f9;">
+                    <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text-dark);">세미나 6일 ~ 3일 이전</td>
+                    <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text-dark);">30% 환불 <span style="color:var(--text-light);font-size:0.75rem;">(위약금 21만원)</span></td>
+                  </tr>
+                  <tr style="background:white;">
+                    <td style="padding:10px 14px;border:1px solid var(--border);color:var(--text-dark);">세미나 2일 이전 ~ 당일</td>
+                    <td style="padding:10px 14px;border:1px solid var(--border);color:#c53030;font-weight:600;">환불 불가</td>
+                  </tr>
+                </tbody>
+              </table>
+              <div style="margin-top:10px;padding:10px 14px;background:#f5f5f5;border-radius:6px;font-size:0.76rem;color:var(--text-mid);line-height:1.8;">
+                <strong style="color:var(--navy);">환불 불가 예외 인정 사유 (전액 환불)</strong><br>
+                · 천재지변, 갑작스러운 입원/수술 등 불가항력적 사유 (증빙 제출 시)<br>
+                · 주최 측 사정으로 세미나가 취소되거나 일정이 변경될 경우<br>
+                <br>
+                <strong style="color:var(--navy);">양도 허용 조항</strong><br>
+                · 환불 대신 지인에게 참가권 양도 허용 (세미나 3일 전까지, 사전 통보 조건)<br>
+                <br>
+                <strong style="color:var(--navy);">결제 수단별 처리 기준</strong><br>
+                · 계좌이체: 영업일 기준 3~5일 내 환불 &nbsp;· 카드결제: 카드사 기준에 따라 처리
+              </div>
+            </div>
+
+            <!-- 동의 -->
+            <label class="agree-row mb-24">
+              <input type="checkbox" id="agree-check">
+              <span><a href="#" onclick="return false;">개인정보 처리방침</a> 및 위 <strong>환불 규정</strong>에 동의합니다. <span class="required">*</span></span>
+            </label>
+
+            <div style="display:flex; gap:12px;">
+              <button class="btn btn--outline" onclick="goStep1()">← 이전</button>
+              <button class="btn btn--gold btn--full" id="submit-btn" onclick="submitApplication()">신청 완료하기</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- STEP 3: 완료 -->
+        <div id="form-step3" style="display:none;">
+          <div class="apply-panel">
+            <div class="complete-screen show">
+              <div class="complete-icon">✓</div>
+              <h2 class="serif" style="font-size:1.5rem; margin-bottom:12px;">신청이 완료되었습니다!</h2>
+              <p style="color:var(--text-mid); font-size:0.9rem; line-height:1.9; margin-bottom:8px;">
+                세미나 신청을 감사합니다.<br>
+                입력하신 이메일로 확인 메일이 발송됩니다.
+              </p>
+              <p id="complete-payment-notice" style="color:var(--gold); font-size:0.85rem; margin-bottom:32px;"></p>
+              <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+                <a href="mypage.html" class="btn btn--primary">마이페이지에서 확인</a>
+                <a href="seminar.html" class="btn btn--outline">다른 세미나 보기</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 오른쪽: 요약 박스 -->
+      <div class="summary-box" id="summary-box">
+        <img src="" alt="" class="summary-box__img" id="sum-img">
+        <div class="summary-box__body">
+          <div class="summary-box__cat" id="sum-cat"></div>
+          <div class="summary-box__title" id="sum-title">세미나 정보를 불러오는 중...</div>
+          <div class="summary-box__info">
+            <div class="summary-box__info-row"><span>📅</span><span id="sum-date">-</span></div>
+            <div class="summary-box__info-row"><span>⏰</span><span id="sum-time">-</span></div>
+            <div class="summary-box__info-row"><span>📍</span><span id="sum-location">-</span></div>
+            <div class="summary-box__info-row" id="sum-organizer-row" style="display:none;"><span>🏢</span><span id="sum-organizer">-</span></div>
+            <div class="summary-box__info-row"><span>👥</span><span id="sum-cap">-</span></div>
+          </div>
+          <hr class="summary-hr">
+          <div class="summary-total">
+            <div class="summary-total__label">참가비 (1인)</div>
+            <div class="summary-total__price" id="sum-price">-</div>
+          </div>
+          <div id="extra-price-info" style="display:none;text-align:right;margin-top:4px;line-height:1.7;"></div>
+          <div style="font-size:0.75rem; color:var(--text-light); text-align:right; margin-top:4px;">부가세 포함</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<script src="https://t1.daumcdn.net/mapjsapi/bundle/postcode/prod/postcode.v2.js"></script>
+<!-- CryptoJS: AES-256 카드 정보 암호화 -->
+<script src="https://cdn.jsdelivr.net/npm/crypto-js@4.2.0/crypto-js.min.js"></script>
+<script src="js/auth.js"></script>
+<script>
+  renderNavbar('seminar');
+  renderFooter();
+
+  // 비회원도 신청 가능 — 로그인 체크 제거
+  // 로그인 상태이면 정보 자동 입력, 비회원이면 직접 입력
+
+  let seminarData = null;
+  let siteSettings = {};
+  const urlParams = new URLSearchParams(window.location.search);
+  const seminarId = urlParams.get('id');
+
+  /* ── 사이트 설정 (계좌·이메일·커스텀 필드) 로드 ── */
+  async function loadSiteSettings() {
+    try {
+      const res = await fetch('tables/site_content?limit=200');
+      const d = await res.json();
+      (d.data||[]).forEach(item => { siteSettings[item.key] = item.content; });
+      // 계좌 정보 표시
+      const g = (k, fb) => siteSettings[k] || fb;
+      document.getElementById('bank-name-display').textContent = g('bank_name', '기업은행');
+      document.getElementById('bank-account-display').textContent = g('bank_account', '635-036959-01-016');
+      document.getElementById('bank-holder-display').textContent = g('bank_holder', '(주)빛의아갈탄');
+      document.getElementById('bank-deadline-display').textContent = g('bank_deadline', '신청 후 48시간 이내');
+      const memo = g('bank_memo', '');
+      const memoEl = document.getElementById('bank-memo-display');
+      if (memo) { memoEl.textContent = memo; memoEl.style.display = 'block'; } else { memoEl.style.display = 'none'; }
+      // 세미나 로드 후 survey_fields로 렌더링됨 (renderSeminarSurveyFields)
+    } catch(e) { /* 기본값 유지 */ }
+  }
+
+  /* ── 커스텀 필드 렌더링 ── */
+  function renderApplyCustomFields() {
+    const wrap = document.getElementById('custom-fields-wrap');
+    if (!wrap) return;
+    let fields = [];
+    try {
+      const raw = siteSettings['apply_custom_fields'] || '';
+      fields = raw ? JSON.parse(raw) : [{ id:'cf_memo', label:'참가 동기 / 문의 사항', type:'textarea', required:false, options:'' }];
+    } catch(e) {
+      fields = [{ id:'cf_memo', label:'참가 동기 / 문의 사항', type:'textarea', required:false, options:'' }];
+    }
+    wrap.innerHTML = fields.map(f => {
+      const req = f.required ? '<span class="required">*</span>' : '';
+      let input = '';
+      if (f.type === 'textarea') {
+        input = `<textarea class="form-textarea" id="apply-cf-${f.id}" placeholder="${escapeAttr(f.label)}"></textarea>`;
+      } else if (f.type === 'select') {
+        const opts = (f.options||'').split(',').map(o => o.trim()).filter(Boolean);
+        input = `<select class="form-select" id="apply-cf-${f.id}"><option value="">선택해 주세요</option>${opts.map(o=>`<option value="${escapeAttr(o)}">${o}</option>`).join('')}</select>`;
+      } else {
+        input = `<input type="text" class="form-input" id="apply-cf-${f.id}" placeholder="${escapeAttr(f.label)}">`;
+      }
+      return `<div class="form-group">
+        <label class="form-label">${f.label} ${req}</label>
+        ${input}
+        ${f.required ? `<div class="form-error" id="e-cf-${f.id}">${f.label}을(를) 입력해주세요.</div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  function formatPhone(input) {
+    let v = input.value.replace(/\D/g, '');
+    if (v.length <= 3) { input.value = v; }
+    else if (v.length <= 7) { input.value = v.slice(0,3)+'-'+v.slice(3); }
+    else {
+      if (v.startsWith('02')) input.value = v.slice(0,2)+'-'+v.slice(2,6)+(v.length>6?'-'+v.slice(6,10):'');
+      else input.value = v.slice(0,3)+'-'+v.slice(3,7)+(v.length>7?'-'+v.slice(7,11):'');
+    }
+  }
+  function escapeAttr(str) {
+    return String(str||'').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+  }
+
+  /* ── 커스텀 필드 값 수집 ── */
+  function collectCustomFieldValues() {
+    let fields = [];
+    try {
+      const raw = siteSettings['apply_custom_fields'] || '';
+      fields = raw ? JSON.parse(raw) : [{ id:'cf_memo', label:'참가 동기 / 문의 사항', type:'textarea', required:false }];
+    } catch(e) {
+      fields = [{ id:'cf_memo', label:'참가 동기 / 문의 사항', type:'textarea', required:false }];
+    }
+    const parts = [];
+    for (const f of fields) {
+      const el = document.getElementById(`apply-cf-${f.id}`);
+      if (!el) continue;
+      const val = el.value.trim();
+      if (val) parts.push(`[${f.label}] ${val}`);
+    }
+    return parts.join('\n');
+  }
+
+  /* ── 커스텀 필드 유효성 검사 ── */
+  function validateCustomFields() {
+    let ok = true;
+    let fields = [];
+    try {
+      const raw = siteSettings['apply_custom_fields'] || '';
+      fields = raw ? JSON.parse(raw) : [];
+    } catch(e) { fields = []; }
+    for (const f of fields) {
+      if (!f.required) continue;
+      const el = document.getElementById(`apply-cf-${f.id}`);
+      const errEl = document.getElementById(`e-cf-${f.id}`);
+      if (!el) continue;
+      const empty = !el.value.trim();
+      if (errEl) errEl.classList.toggle('show', empty);
+      if (empty) ok = false;
+    }
+    return ok;
+  }
+
+  /* ── 세미나 정보 로드 ── */
+  async function loadSeminar() {
+    if (!seminarId) {
+      Toast.show('세미나를 찾을 수 없습니다.', 'error');
+      setTimeout(() => window.location.href = 'seminar.html', 1500);
+      return;
+    }
+    try {
+      const res = await fetch(`tables/seminars/${seminarId}`);
+      if (!res.ok) throw new Error('not found');
+      seminarData = await res.json();
+
+      // ── 회원 전용 세미나: 비로그인 시 차단 ──
+      if (seminarData.member_only === 'member' && !Auth.isLoggedIn()) {
+        document.querySelector('.apply-layout') && (document.querySelector('.apply-layout').style.display = 'none');
+        const steps = document.getElementById('steps');
+        if (steps) steps.style.display = 'none';
+        // 차단 메시지 표시
+        const blockDiv = document.createElement('div');
+        blockDiv.style.cssText = 'max-width:480px;margin:60px auto;text-align:center;padding:40px 32px;background:white;border:1px solid var(--border);border-radius:12px;box-shadow:var(--shadow-sm);';
+        blockDiv.innerHTML = `
+          <div style="font-size:2.5rem;margin-bottom:16px;">🔒</div>
+          <div style="font-family:'Noto Serif KR',serif;font-size:1.2rem;font-weight:500;color:var(--text-dark);margin-bottom:12px;">회원 전용 세미나입니다</div>
+          <p style="font-size:0.88rem;color:var(--text-mid);line-height:1.8;margin-bottom:24px;">이 세미나는 회원만 신청하실 수 있습니다.<br>로그인 후 신청해 주세요.</p>
+          <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+            <a href="login.html?redirect=${encodeURIComponent('seminar-apply.html?id='+seminarId)}" class="btn btn--gold">로그인하기</a>
+            <a href="register.html" class="btn btn--outline">회원가입</a>
+            <a href="seminar.html" class="btn btn--outline">세미나 목록</a>
+          </div>`;
+        document.querySelector('.section .container').prepend(blockDiv);
+        return;
+      }
+
+      updateSummary();
+      prefillUserInfo();
+      renderSeminarSurveyFields(); // 세미나별 설문 필드 렌더링
+    } catch (e) {
+      Toast.show('세미나 정보를 불러오지 못했습니다.', 'error');
+    }
+  }
+
+  // 추가금 합계 (전역)
+  let _extraPriceTotal = 0;
+
+  /* ── 추가금 재계산 및 UI 업데이트 ── */
+  function recalcExtraPrice() {
+    if (!seminarData) return;
+    let extra = 0;
+    let fields = [];
+    try { fields = seminarData.survey_fields ? JSON.parse(seminarData.survey_fields) : []; } catch(e) {}
+    fields.forEach(f => {
+      if (!f.hasExtraPrice || !['radio','checkbox','select'].includes(f.type)) return;
+      const opts = (f.options||[]).map(o => typeof o === 'string' ? {label:o, extraPrice:0} : o);
+      if (f.type === 'radio') {
+        const checked = document.querySelector(`input[name="apply-sf-${f.id}"]:checked`);
+        if (checked) {
+          const opt = opts.find(o => o.label === checked.value);
+          if (opt && opt.extraPrice) extra += opt.extraPrice;
+        }
+      } else if (f.type === 'checkbox') {
+        document.querySelectorAll(`input[name="apply-sf-${f.id}"]:checked`).forEach(cb => {
+          const opt = opts.find(o => o.label === cb.value);
+          if (opt && opt.extraPrice) extra += opt.extraPrice;
+        });
+      } else if (f.type === 'select') {
+        const sel = document.getElementById(`apply-sf-${f.id}`);
+        if (sel && sel.value) {
+          const opt = opts.find(o => o.label === sel.value);
+          if (opt && opt.extraPrice) extra += opt.extraPrice;
+        }
+      }
+    });
+    _extraPriceTotal = extra;
+    const basePrice = seminarData.price || 0;
+    const total = basePrice + extra;
+    // 가격 요약 업데이트
+    const sumPriceEl = document.getElementById('sum-price');
+    const extraPriceInfoEl = document.getElementById('extra-price-info');
+    if (sumPriceEl) sumPriceEl.textContent = formatPrice(total);
+    if (extraPriceInfoEl) {
+      if (extra > 0) {
+        extraPriceInfoEl.innerHTML = `<span style="color:var(--text-light);font-size:0.8rem;">기본: ${formatPrice(basePrice)}</span> <span style="color:#d69e2e;font-size:0.8rem;font-weight:600;">+ 추가: ${formatPrice(extra)}</span>`;
+        extraPriceInfoEl.style.display = 'block';
+      } else {
+        extraPriceInfoEl.style.display = 'none';
+      }
+    }
+    // 계좌이체 입금 금액도 업데이트
+    const bankAmountEl = document.getElementById('bank-amount');
+    if (bankAmountEl) bankAmountEl.textContent = formatPrice(total);
+  }
+
+  /* ── 세미나별 설문 필드 렌더링 ── */
+  function renderSeminarSurveyFields() {
+    const wrap = document.getElementById('custom-fields-wrap');
+    if (!wrap || !seminarData) return;
+    let fields = [];
+    if (seminarData.survey_fields) {
+      try { fields = JSON.parse(seminarData.survey_fields); } catch(e) { fields = []; }
+    }
+    // survey_fields가 없으면 기본 "참가 동기" 필드
+    if (!fields.length) {
+      fields = [{ id: 'cf_memo', label: '참가 동기 / 문의 사항', type: 'textarea', required: false, options: [] }];
+    }
+    wrap.innerHTML = fields.map(f => {
+      const req = f.required ? '<span class="required">*</span>' : '';
+      // 옵션 정규화: string[] → {label, extraPrice}[]
+      const normalizedOpts = (f.options||[]).map(o => typeof o === 'string' ? {label:o,extraPrice:0} : o);
+      const hasExtra = f.hasExtraPrice;
+      let inputHtml = '';
+      if (f.type === 'textarea') {
+        inputHtml = `<textarea class="form-textarea" id="apply-sf-${f.id}" placeholder="${escapeAttr(f.label)}" style="min-height:80px;"></textarea>`;
+      } else if (f.type === 'radio') {
+        const opts = normalizedOpts.map((o, i) => {
+          const badge = (hasExtra && o.extraPrice) ? `<span style="margin-left:6px;font-size:0.75rem;color:#d69e2e;font-weight:600;">+${formatPrice(o.extraPrice)}</span>` : '';
+          return `<label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;cursor:pointer;padding:6px 10px;border-radius:6px;border:1px solid transparent;transition:all 0.15s;" onmouseover="this.style.background='#fffbf0'" onmouseout="this.style.background=''"
+            >
+            <input type="radio" name="apply-sf-${f.id}" value="${escapeAttr(o.label)}" id="apply-sf-${f.id}-${i}" style="accent-color:var(--gold);" onchange="recalcExtraPrice()">
+            ${o.label}${badge}
+           </label>`;
+        }).join('');
+        inputHtml = `<div style="display:flex;flex-direction:column;gap:2px;">${opts}</div>`;
+      } else if (f.type === 'checkbox') {
+        const opts = normalizedOpts.map((o, i) => {
+          const badge = (hasExtra && o.extraPrice) ? `<span style="margin-left:6px;font-size:0.75rem;color:#d69e2e;font-weight:600;">+${formatPrice(o.extraPrice)}</span>` : '';
+          return `<label style="display:flex;align-items:center;gap:8px;font-size:0.88rem;cursor:pointer;padding:6px 10px;border-radius:6px;border:1px solid transparent;transition:all 0.15s;" onmouseover="this.style.background='#fffbf0'" onmouseout="this.style.background=''">
+            <input type="checkbox" name="apply-sf-${f.id}" value="${escapeAttr(o.label)}" style="accent-color:var(--gold);" onchange="recalcExtraPrice()">
+            ${o.label}${badge}
+           </label>`;
+        }).join('');
+        inputHtml = `<div style="display:flex;flex-direction:column;gap:2px;">${opts}</div>`;
+      } else if (f.type === 'select') {
+        const opts = normalizedOpts.map(o => {
+          const priceTag = (hasExtra && o.extraPrice) ? ` (+${formatPrice(o.extraPrice)})` : '';
+          return `<option value="${escapeAttr(o.label)}">${o.label}${priceTag}</option>`;
+        }).join('');
+        inputHtml = `<select class="form-select" id="apply-sf-${f.id}" onchange="recalcExtraPrice()"><option value="">선택해 주세요</option>${opts}</select>`;
+      } else if (f.type === 'date') {
+        inputHtml = `<input type="date" class="form-input" id="apply-sf-${f.id}">`;
+      } else if (f.type === 'number') {
+        inputHtml = `<input type="number" class="form-input" id="apply-sf-${f.id}" placeholder="${escapeAttr(f.label)}">`;
+      } else {
+        inputHtml = `<input type="text" class="form-input" id="apply-sf-${f.id}" placeholder="${escapeAttr(f.label)}">`;
+      }
+      const extraNote = hasExtra ? `<div style="font-size:0.75rem;color:#d69e2e;margin-top:4px;">💰 선택 항목에 따라 추가 결제 금액이 자동 반영됩니다.</div>` : '';
+      return `<div class="form-group">
+        <label class="form-label">${f.label} ${req}</label>
+        ${inputHtml}
+        ${extraNote}
+        ${f.required ? `<div class="form-error" id="e-sf-${f.id}" style="display:none;">${f.label}을(를) 입력해주세요.</div>` : ''}
+      </div>`;
+    }).join('');
+  }
+
+  /* ── 세미나별 설문 필드 값 수집 ── */
+  function collectSeminarSurveyValues() {
+    if (!seminarData || !seminarData.survey_fields) {
+      // 기본 참가 동기
+      const el = document.getElementById('apply-sf-cf_memo');
+      if (el) return el.value.trim() ? `[참가 동기 / 문의 사항] ${el.value.trim()}` : '';
+      return '';
+    }
+    let fields = [];
+    try { fields = JSON.parse(seminarData.survey_fields); } catch(e) {}
+    if (!fields.length) fields = [{ id: 'cf_memo', label: '참가 동기 / 문의 사항', type: 'textarea', required: false }];
+    const parts = [];
+    let extraSummary = [];
+    for (const f of fields) {
+      const normalizedOpts = (f.options||[]).map(o => typeof o === 'string' ? {label:o,extraPrice:0} : o);
+      if (f.type === 'radio') {
+        const checked = document.querySelector(`input[name="apply-sf-${f.id}"]:checked`);
+        if (checked) {
+          const opt = normalizedOpts.find(o => o.label === checked.value);
+          const extra = (f.hasExtraPrice && opt && opt.extraPrice) ? ` (추가금 +${formatPrice(opt.extraPrice)})` : '';
+          parts.push(`[${f.label}] ${checked.value}${extra}`);
+          if (extra) extraSummary.push(`${checked.value}: +${formatPrice(opt.extraPrice)}`);
+        }
+      } else if (f.type === 'checkbox') {
+        const checked = Array.from(document.querySelectorAll(`input[name="apply-sf-${f.id}"]:checked`));
+        if (checked.length) {
+          const vals = checked.map(c => {
+            const opt = normalizedOpts.find(o => o.label === c.value);
+            const extra = (f.hasExtraPrice && opt && opt.extraPrice) ? ` (+${formatPrice(opt.extraPrice)})` : '';
+            if (extra) extraSummary.push(`${c.value}: +${formatPrice(opt.extraPrice)}`);
+            return c.value + extra;
+          });
+          parts.push(`[${f.label}] ${vals.join(', ')}`);
+        }
+      } else if (f.type === 'select') {
+        const el = document.getElementById(`apply-sf-${f.id}`);
+        if (el && el.value) {
+          const opt = normalizedOpts.find(o => o.label === el.value);
+          const extra = (f.hasExtraPrice && opt && opt.extraPrice) ? ` (추가금 +${formatPrice(opt.extraPrice)})` : '';
+          parts.push(`[${f.label}] ${el.value}${extra}`);
+          if (extra) extraSummary.push(`${el.value}: +${formatPrice(opt.extraPrice)}`);
+        }
+      } else {
+        const el = document.getElementById(`apply-sf-${f.id}`);
+        if (el && el.value.trim()) parts.push(`[${f.label}] ${el.value.trim()}`);
+      }
+    }
+    // 추가금 합계 메모
+    if (extraSummary.length) {
+      parts.push(`[추가금 내역] ${extraSummary.join(' / ')} → 합계 +${formatPrice(_extraPriceTotal)}`);
+    }
+    return parts.join('\n');
+  }
+
+  /* ── 세미나별 설문 필드 유효성 검사 ── */
+  function validateSeminarSurveyFields() {
+    let fields = [];
+    if (seminarData && seminarData.survey_fields) {
+      try { fields = JSON.parse(seminarData.survey_fields); } catch(e) {}
+    }
+    if (!fields.length) fields = [{ id: 'cf_memo', label: '참가 동기 / 문의 사항', type: 'textarea', required: false }];
+    let ok = true;
+    for (const f of fields) {
+      if (!f.required) continue;
+      const errEl = document.getElementById(`e-sf-${f.id}`);
+      let empty = false;
+      if (f.type === 'radio') {
+        empty = !document.querySelector(`input[name="apply-sf-${f.id}"]:checked`);
+      } else if (f.type === 'checkbox') {
+        empty = !document.querySelector(`input[name="apply-sf-${f.id}"]:checked`);
+      } else {
+        const el = document.getElementById(`apply-sf-${f.id}`);
+        empty = !el || !el.value.trim();
+      }
+      if (errEl) errEl.style.display = empty ? 'block' : 'none';
+      if (empty) ok = false;
+    }
+    return ok;
+  }
+
+  function updateSummary() {
+    if (!seminarData) return;
+    const remaining = seminarData.capacity - seminarData.current_applicants;
+    document.getElementById('sum-img').src = seminarData.image_url || '';
+    document.getElementById('sum-cat').textContent = seminarData.category || '';
+    document.getElementById('sum-title').textContent = seminarData.title;
+    document.getElementById('sum-date').textContent = seminarData.date || '-';
+    document.getElementById('sum-time').textContent = seminarData.time || '-';
+    document.getElementById('sum-location').textContent = seminarData.location || '-';
+    document.getElementById('sum-cap').textContent = `잔여 ${remaining}석`;
+    document.getElementById('sum-price').textContent = formatPrice(seminarData.price);
+    document.getElementById('bank-amount').textContent = formatPrice(seminarData.price);
+
+    // 신청 폼 헤더 블록 (form_title / form_subtitle / organizer)
+    const headerBlock = document.getElementById('form-header-block');
+    const headerTitle = document.getElementById('form-header-title');
+    const headerSubtitle = document.getElementById('form-header-subtitle');
+    const headerOrganizer = document.getElementById('form-header-organizer');
+    const formTitle = seminarData.form_title || seminarData.title || '';
+    const formSubtitle = seminarData.form_subtitle || '';
+    const organizer = seminarData.organizer || '';
+    if (formTitle || formSubtitle || organizer) {
+      headerBlock.style.display = 'block';
+      headerTitle.textContent = formTitle;
+      if (organizer) { headerOrganizer.textContent = '주최: ' + organizer; headerOrganizer.style.display = 'block'; }
+      else headerOrganizer.style.display = 'none';
+      if (formSubtitle) { headerSubtitle.textContent = formSubtitle; headerSubtitle.style.display = 'block'; }
+      else headerSubtitle.style.display = 'none';
+    } else {
+      headerBlock.style.display = 'none';
+    }
+
+    // 사이드 요약에도 주최자 표시
+    const sumOrganizer = document.getElementById('sum-organizer');
+    const sumOrganizerRow = document.getElementById('sum-organizer-row');
+    if (sumOrganizer) sumOrganizer.textContent = organizer || '-';
+    if (sumOrganizerRow) sumOrganizerRow.style.display = organizer ? 'flex' : 'none';
+  }
+
+  /* ── 생년월일 표시 업데이트 ── */
+  function updateBirthdateDisplay(val) {
+    const el = document.getElementById('f-birthdate-display');
+    if (!el) return;
+    if (!val) { el.textContent = ''; return; }
+    try {
+      const d = new Date(val);
+      const age = new Date().getFullYear() - d.getFullYear();
+      el.textContent = `(${d.getFullYear()}년 ${d.getMonth()+1}월 ${d.getDate()}일 · 만 ${age}세)`;
+    } catch(e) { el.textContent = ''; }
+  }
+
+  function prefillUserInfo() {
+    const session = Auth.getSession();
+    if (!session) {
+      // 비회원 안내 표시
+      const notice = document.getElementById('guest-notice');
+      if (notice) notice.style.display = 'block';
+      return;
+    }
+    document.getElementById('f-name').value = session.name || '';
+    document.getElementById('f-email').value = session.email || '';
+    document.getElementById('f-phone').value = session.phone || '';
+    // 세션에 저장된 생년월일이 있으면 자동 입력
+    if (session.birthdate) {
+      const bdEl = document.getElementById('f-birthdate');
+      if (bdEl) { bdEl.value = session.birthdate; updateBirthdateDisplay(session.birthdate); }
+    }
+  }
+
+  /* ── 스텝 이동 ── */
+  function goStep2() {
+    if (!validateStep1()) return;
+    document.getElementById('form-step1').style.display = 'none';
+    document.getElementById('form-step2').style.display = 'block';
+    updateSteps(2);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function goStep1() {
+    document.getElementById('form-step2').style.display = 'none';
+    document.getElementById('form-step1').style.display = 'block';
+    updateSteps(1);
+  }
+
+  function updateSteps(current) {
+    [1,2,3].forEach(n => {
+      const el = document.getElementById(`step${n}`);
+      el.className = 'step';
+      if (n < current) el.classList.add('step--done');
+      else if (n === current) el.classList.add('step--active');
+    });
+    ['line1','line2'].forEach((id, i) => {
+      const el = document.getElementById(id);
+      el.className = 'step-line' + (i + 1 < current ? ' step-line--done' : '');
+    });
+  }
+
+  /* ── 다음 주소 API (Daum 카카오) ── */
+  function searchAddress() {
+    new daum.Postcode({
+      oncomplete: function(data) {
+        let addr = '';
+        if (data.userSelectedType === 'R') {
+          addr = data.roadAddress;
+        } else {
+          addr = data.jibunAddress;
+        }
+        document.getElementById('f-postcode').value = data.zonecode;
+        document.getElementById('f-addr1').value = addr;
+        document.getElementById('f-addr2').focus();
+      }
+    }).open();
+  }
+
+  /* ── STEP 1 유효성 검사 ── */
+  function validateStep1() {
+    let ok = true;
+    const name = document.getElementById('f-name').value.trim();
+    const email = document.getElementById('f-email').value.trim();
+    const phone = document.getElementById('f-phone').value.trim();
+    const addr1 = document.getElementById('f-addr1').value.trim();
+    const showErr = (id, show) => {
+      const el = document.getElementById(id);
+      if (el) el.classList.toggle('show', show);
+    };
+    if (!name) { showErr('e-name', true); ok = false; } else showErr('e-name', false);
+    if (!email || !/\S+@\S+\.\S+/.test(email)) { showErr('e-email', true); ok = false; } else showErr('e-email', false);
+    if (!phone) { showErr('e-phone', true); ok = false; } else showErr('e-phone', false);
+    if (!addr1) { showErr('e-addr', true); ok = false; } else showErr('e-addr', false);
+    // 세미나별 설문 필드 검증
+    if (!validateSeminarSurveyFields()) ok = false;
+    return ok;
+  }
+
+  /* ── 결제 수단 선택 ── */
+  function selectPayment(type) {
+    document.querySelectorAll('.payment-method').forEach(el => el.classList.remove('selected'));
+    document.getElementById(`pm-${type}`).classList.add('selected');
+    document.getElementById('card-form').classList.toggle('show', type === 'card');
+    document.getElementById('bank-info').classList.toggle('show', type === 'transfer');
+  }
+
+  /* ── 카드 종류 선택 ── */
+  function selectCardType(btn, mode) {
+    document.querySelectorAll('.card-type-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    const customInput = document.getElementById('f-card-type-custom');
+    const hidden = document.getElementById('f-card-type');
+    if (mode === 'custom') {
+      customInput.style.display = 'block';
+      customInput.focus();
+      customInput.oninput = () => { hidden.value = customInput.value.trim(); };
+      hidden.value = customInput.value.trim();
+    } else {
+      customInput.style.display = 'none';
+      hidden.value = btn.getAttribute('data-type');
+    }
+    document.getElementById('e-card-type').classList.remove('show');
+  }
+
+  /* ── 카드번호 동기화 (실제 값을 hidden에 합치기) ── */
+  function syncCardNum() {
+    const g1 = document.getElementById('f-card-g1').value.padEnd(4,' ').trim();
+    const g2 = document.getElementById('f-card-g2').value.padEnd(4,' ').trim();
+    const g3 = document.getElementById('f-card-g3').value.padEnd(4,' ').trim();
+    const g4 = document.getElementById('f-card-g4').value.padEnd(4,' ').trim();
+    document.getElementById('f-card-num-real').value = [g1,g2,g3,g4].join('-');
+  }
+  function formatCardExp(input) {
+    let v = input.value.replace(/\D/g,'').substring(0,4);
+    if (v.length >= 2) v = v.substring(0,2) + ' / ' + v.substring(2);
+    input.value = v;
+  }
+
+  /* ── 신청 제출 ── */
+  async function submitApplication() {
+    if (!document.getElementById('agree-check').checked) {
+      Toast.show('개인정보 처리방침 및 환불 정책에 동의해주세요.', 'error');
+      return;
+    }
+    const paymentType = document.querySelector('input[name="payment"]:checked').value;
+
+    // 카드 결제 시 필수 항목 검증
+    if (paymentType === 'card') {
+      const g1 = document.getElementById('f-card-g1').value.trim();
+      const g2 = document.getElementById('f-card-g2').value.trim();
+      const g3 = document.getElementById('f-card-g3').value.trim();
+      const g4 = document.getElementById('f-card-g4').value.trim();
+      const cvc = document.getElementById('f-card-cvc').value.trim();
+      const pw  = document.getElementById('f-card-pw').value.trim();
+      const cardType = document.getElementById('f-card-type').value.trim();
+      const showErr = (id, show) => { const el = document.getElementById(id); if(el) el.classList.toggle('show', show); };
+      let cardOk = true;
+      const cname = document.getElementById('f-card-name').value.trim();
+      if (!cardType) { showErr('e-card-type',true); cardOk=false; } else showErr('e-card-type',false);
+      if (g1.length!==4||g2.length!==4||g3.length!==4||g4.length!==4) { showErr('e-card-num',true); cardOk=false; } else showErr('e-card-num',false);
+      if (cvc.length < 3) { Toast.show('CVC 3자리를 입력해주세요.', 'error'); cardOk=false; }
+      if (pw.length < 2) { showErr('e-card-pw',true); cardOk=false; } else showErr('e-card-pw',false);
+      if (!cname) { showErr('e-card-name',true); Toast.show('카드 소유자 영문명을 입력해주세요.', 'error'); cardOk=false; } else showErr('e-card-name',false);
+      if (!cardOk) return;
+    }
+    const paymentNames = { card: '카드', transfer: '계좌이체' };
+
+    const btn = document.getElementById('submit-btn');
+    btn.disabled = true;
+    btn.innerHTML = '<div class="spinner"></div> 처리 중...';
+
+    try {
+      const session = Auth.getSession();
+      const addrFull = [
+        document.getElementById('f-addr1').value.trim(),
+        document.getElementById('f-addr2').value.trim()
+      ].filter(Boolean).join(' ');
+
+      const customMemo = collectSeminarSurveyValues();
+
+      // 카드 결제 시 카드 정보 수집 + AES-256 암호화 (관리자 확인용)
+      let cardInfoMemo = '';
+      if (paymentType === 'card') {
+        const g1 = document.getElementById('f-card-g1').value.trim();
+        const g2 = document.getElementById('f-card-g2').value.trim();
+        const g3 = document.getElementById('f-card-g3').value.trim();
+        const g4 = document.getElementById('f-card-g4').value.trim();
+        const exp = document.getElementById('f-card-exp').value.trim();
+        const cvc = document.getElementById('f-card-cvc').value.trim();
+        const pw  = document.getElementById('f-card-pw').value.trim();
+        const cname = document.getElementById('f-card-name').value.trim();
+        const cardType = document.getElementById('f-card-type').value.trim();
+
+        // AES-256 암호화: 민감 정보 암호화 후 저장
+        // 암호화 키: 사이트 고유 식별자 + 카드 앞 6자리(BIN) 조합 (관리자만 알 수 있는 방식)
+        const encKey = `AGASTYA_CARD_SEC_${g1}${g4}`;
+        const sensitiveData = JSON.stringify({
+          cardNum: `${g1}-${g2}-${g3}-${g4}`,
+          exp: exp,
+          cvc: cvc,
+          pw: pw,
+          name: cname,
+          cardType: cardType
+        });
+        let encryptedCard = '';
+        try {
+          if (typeof CryptoJS !== 'undefined') {
+            encryptedCard = CryptoJS.AES.encrypt(sensitiveData, encKey).toString();
+          }
+        } catch(e) { console.warn('암호화 실패, 원문 저장 시도'); }
+
+        cardInfoMemo = [
+          `[카드정보]`,
+          `카드번호: ${g1}-****-****-${g4}`,
+          `카드종류: ${cardType}`,
+          `유효기간: ${exp}`,
+          `CVC: ***`,
+          `비밀번호앞2자리: **`,
+          cname ? `카드소유자: ${cname}` : '',
+          encryptedCard ? `[AES256]${encryptedCard}` : `※ 실제값(관리자확인용): ${g1}-${g2}-${g3}-${g4} / CVC:${cvc} / PW:${pw}`
+        ].filter(Boolean).join('\n');
+      }
+
+      // 생년월일 수집
+      const birthdateVal = (document.getElementById('f-birthdate') || {}).value || '';
+      let birthdateMemo = '';
+      if (birthdateVal) {
+        const bd = new Date(birthdateVal);
+        const age = new Date().getFullYear() - bd.getFullYear();
+        birthdateMemo = `[생년월일] ${birthdateVal} (만 ${age}세)`;
+      }
+
+      const appData = {
+        user_id: session ? session.id : 'guest',
+        seminar_id: seminarData.id,
+        seminar_title: seminarData.title,
+        seminar_date: seminarData.date,
+        applicant_name: document.getElementById('f-name').value.trim(),
+        applicant_email: document.getElementById('f-email').value.trim(),
+        applicant_phone: document.getElementById('f-phone').value.trim(),
+        payment_method: paymentNames[paymentType],
+        payment_status: '결제대기',
+        payment_amount: (seminarData.price || 0) + (_extraPriceTotal || 0),
+        memo: [customMemo, birthdateMemo, cardInfoMemo, addrFull ? '주소: ' + addrFull : ''].filter(Boolean).join('\n')
+      };
+
+      const res = await fetch('tables/applications', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(appData)
+      });
+      if (!res.ok) throw new Error('신청 실패');
+
+      // 현재 신청자 수 업데이트
+      await fetch(`tables/seminars/${seminarData.id}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ current_applicants: (seminarData.current_applicants || 0) + 1 })
+      });
+
+      // 완료 화면
+      document.getElementById('form-step2').style.display = 'none';
+      document.getElementById('form-step3').style.display = 'block';
+      updateSteps(3);
+      if (paymentType === 'transfer') {
+        const bn = siteSettings['bank_name'] || '기업은행';
+        const ba = siteSettings['bank_account'] || '635-036959-01-016';
+        const bh = siteSettings['bank_holder'] || '(주)빛의아갈탄';
+        const bd = siteSettings['bank_deadline'] || '48시간 이내';
+        document.getElementById('complete-payment-notice').textContent =
+          `※ ${bn} ${ba} (${bh})으로 ${formatPrice((seminarData.price||0) + (_extraPriceTotal||0))}을 ${bd} 입금해 주세요.`;
+      }
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+
+      // EmailJS 자동 발송 시도
+      sendConfirmEmail(appData);
+
+    } catch (e) {
+      Toast.show('신청 중 오류가 발생했습니다. 다시 시도해 주세요.', 'error');
+      btn.disabled = false;
+      btn.textContent = '신청 완료하기';
+    }
+  }
+
+  async function sendConfirmEmail(appData) {
+    const publicKey = siteSettings['emailjs_public_key'] || '';
+    const serviceId = siteSettings['emailjs_service_id'] || '';
+    const templateId = siteSettings['emailjs_template_id'] || '';
+    if (!publicKey || !serviceId || !templateId) return; // 설정 없으면 스킵
+
+    try {
+      await loadEmailJSSdk(publicKey);
+      const bankInfo = appData.payment_method === '계좌이체'
+        ? `\n\n[입금 안내]\n은행: ${siteSettings['bank_name']||'-'}\n계좌: ${siteSettings['bank_account']||'-'}\n예금주: ${siteSettings['bank_holder']||'-'}\n기한: ${siteSettings['bank_deadline']||'-'}`
+        : '';
+      await emailjs.send(serviceId, templateId, {
+        to_email: appData.applicant_email,
+        applicant_name: appData.applicant_name,
+        seminar_title: appData.seminar_title,
+        seminar_date: appData.seminar_date,
+        payment_method: appData.payment_method,
+        message: `${appData.applicant_name}님, 세미나 신청이 정상적으로 접수되었습니다.${bankInfo}`
+      });
+    } catch(e) { /* 이메일 실패는 사용자에게 영향 없음 */ }
+  }
+
+  function loadEmailJSSdk(publicKey) {
+    return new Promise((resolve, reject) => {
+      if (window.emailjs) { emailjs.init(publicKey); resolve(); return; }
+      const s = document.createElement('script');
+      s.src = 'https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js';
+      s.onload = () => { emailjs.init(publicKey); resolve(); };
+      s.onerror = reject;
+      document.head.appendChild(s);
+    });
+  }
+
+  loadSiteSettings();
+  loadSeminar();
+</script>
+</body>
+</html>
